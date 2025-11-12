@@ -232,7 +232,7 @@ Example:
     | --- | --- | --- | --- |
     | loginResponse.username | string | Username | "user" |
     | loginResponse.password | string | Password | "pass" |
-    | preferences | object | User preferences | ... |
+    | preferences | object | User [preferences](#preferences) | ... |
 
     or
 
@@ -243,7 +243,7 @@ Example:
     | loginResponse.identifier | string | Unique identifier, e.g. device UUID, build ID, or a randomly generated string | "device-uuid", "build-id", "random-string" |
     | loginResponse.timestamp | number | UTCZ Timestamp | 1685625600 |
     | loginResponse.signature | string | Hash signature, generated as: base64Encode(SHA256(id:timestamp:secret)). Concatenate the id and timestamp with the secret using a colon (:) as the separator, hash the resulting string with SHA256, then encode the hash value in base64. | "..." |
-    | preferences | object | User preferences | ... |
+    | preferences | object | User [preferences](#preferences) | ... |
 
     Example:
 
@@ -283,7 +283,7 @@ Example:
     | --- | --- | --- | --- |
     | loginResponse.accessToken | string | Access token | "token-abc" |
     | loginResponse.refreshToken | string | Refresh token | "refresh-xyz" |
-    | meta | object | Api meta information | ... |
+    | meta | object | Api [meta](#meta) information | ... |
 
     Example:
 
@@ -331,7 +331,7 @@ Example:
     | Field | Type | Description | value/example |
     | --- | --- | --- | --- |
     | refreshResponse.accessToken | string | New access token | "token-abc" |
-    | meta | object | Api meta information | ... |
+    | meta | object | Api [meta](#meta) information | ... |
 
     Example:
 
@@ -406,9 +406,9 @@ Example:
     | Field | Type | Description | value/example |
     | --- | --- | --- | --- |
     | launcherConfigRequest | object | ... | ... |
-    | launcherConfigRequest.clientInfo | object | Client information | ... |
+    | launcherConfigRequest.clientInfo | object | [Client information](#clientinfo) | ... |
     | launcherConfigRequest.timestamp | number | UTCZ Timestamp | 1685625600 |
-    | preferences | object | User preferences | ... |
+    | preferences | object | User [preferences](#preferences) | ... |
 
     Example:
 
@@ -437,7 +437,7 @@ Example:
     | launcherConfigResponse.maxRetryCount | number | Max retry count | 3 |
     | launcherConfigResponse.security | object | Security config | ... |
     | launcherConfigResponse.featuresFlags | object | Feature flags | ... |
-    | meta | object | Api meta information | ... |
+    | meta | object | Api [meta](#meta) information | ... |
 
     ***WebSocket***:
 
@@ -507,9 +507,9 @@ Example:
     | Field | Type | Description | value/example |
     | --- | --- | --- | --- |
     | maintenanceRequest | object | Maintenance check parameters | ... |
-    | maintenanceRequest.clientInfo | object | Client information | ... |
+    | maintenanceRequest.clientInfo | object | [Client information](#clientinfo) | ... |
     | maintenanceRequest.timestamp | number | UTCZ Timestamp | 1685625600 |
-    | preferences | object | User preferences | ... |
+    | preferences | object | User [preferences](#preferences) | ... |
 
     Example:
 
@@ -537,7 +537,7 @@ Example:
     | maintenanceResponse.exEndTime | string | Expected end time (ISO 8601 format) | "2024-06-01T14:00:00Z" |
     | maintenanceResponse.posterUrl | string | Poster URL | "https://..." |
     | maintenanceResponse.link | string | Announcement link | "https://..." |
-    | meta | object | Api meta information | ... |
+    | meta | object | Api [meta](#meta) information | ... |
 
     Example:
 
@@ -572,9 +572,9 @@ Example:
     | Field | Type | Description | value/example |
     | --- | --- | --- | --- |
     | updateRequest | object | Update check parameters | ... |
-    | updateRequest.clientInfo | object | Client information | ... |
+    | updateRequest.clientInfo | object | [Client information](#clientinfo) | ... |
     | updateRequest.timestamp | number | UTCZ Timestamp | 1685625600 |
-    | preferences | object | User preferences | ... |
+    | preferences | object | User [preferences](#preferences) | ... |
 
     Example:
 
@@ -609,7 +609,7 @@ Example:
     | updateResponse.resourceVersion | string | If this update does not involve a resource version, this key can be absent or an empty string | "2.0.1" |
     | updateResponse.isMandatory | boolean | Is mandatory update | true |
     | updateResponse.files | array | Update files | [...] |
-    | meta | object | Api meta information | ... |
+    | meta | object | Api [meta](#meta) information | ... |
 
     ***File Metadata***
 
@@ -670,10 +670,10 @@ Example:
     | Field | Type | Description | value/example |
     | --- | --- | --- | --- |
     | feedbackLogRequest | object | Feedback log information | ... |
-    | feedbackLogRequest.clientInfo | object | Client information | ... |
+    | feedbackLogRequest.clientInfo | object | [Client information](#clientinfo) | ... |
     | feedbackLogRequest.timestamp | number | UTCZ Timestamp | 1685625600 |
     | feedbackLog.content | string | Feedback content | "Log content..." |
-    | preferences | object | User preferences | ... |
+    | preferences | object | User [preferences](#preferences) | ... |
 
     Example:
 
@@ -712,10 +712,10 @@ Server-side WebSocket API should follow the following protocol:
 | messageId | string | Optional, message history compensation | "msg-123" |
 | notifyChanged | object | Notification change object | ... |
 | notifyChanged.type | string | Notification type ("update", "maintenance") | "update" |
-| notifyChanged.clientInfo | object | Applicable client information | ... |
+| notifyChanged.clientInfo | object | Applicable [Client information](#clientinfo) | ... |
 | notifyChanged.message | string | Notification message | "Update available" |
 | errors | array | Standard error response format, if any | ... |
-| meta | object | Api meta information | ... |
+| meta | object | Api [meta](#meta) information | ... |
 
 Example:
 
@@ -745,9 +745,9 @@ Client-side WebSocket API should follow the following protocol:
 | action | string | Action type ("ping", "pong", "query") | "ping" |
 | accessToken | string | Optional, if authentication is enabled | "token-abc" |
 | lastMessageId | string | Optional, message history compensation | "msg-122" |
-| clientInfo | object | Client information | ... |
+| clientInfo | object | [Client information](#clientinfo) | ... |
 | timestamp | number | UTCZ Timestamp | 1685625600 |
-| preferences | object | User preferences | ... |
+| preferences | object | User [preferences](#preferences) | ... |
 
 Example:
 
