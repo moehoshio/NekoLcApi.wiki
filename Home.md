@@ -3,6 +3,8 @@
 This is the API specification document for [NekoLc](https://github.com/moehoshio/NekoLauncher), defining the API protocols, formats, error handling, and more for NekoLc.  
 Servers can be implemented in any language, but all supported APIs should comply with these specifications.
 
+**API Specification Version**: 0.0.2
+
 **Conventions**:  
 
 General:  
@@ -660,6 +662,98 @@ Example:
   - If the main program (i.e., Nekolc core, including libraries) needs to be updated, The main program, and main libraries should be included in the URL. The update program is then run, and main program exits.
   - The update program will update the main program and files by replacing them with the already downloaded versions, and then it will launch the main program.
   - If only resources need to be updated, the update is completed as soon as the download finishes.
+
+- `/v0/api/news` : post , optional
+
+  - Fetch recent news/announcements for display in the client.
+
+    post：
+
+    | Field | Type | Description | value/example |
+    | --- | --- | --- | --- |
+    | newsRequest | object | News query parameters | ... |
+    | newsRequest.clientInfo | object | [Client information](#clientinfo) | ... |
+    | newsRequest.timestamp | number | UTCZ Timestamp | 1685625600 |
+    | newsRequest.limit | number | Optional, max items to return (e.g., default 10, max 50) | 10 |
+    | newsRequest.categories | array | Optional, filter by categories | ["general", "maintenance"] |
+    | newsRequest.lastId | string | Optional, for pagination/offset; return items after this id | "news-001" |
+    | preferences | object | User [preferences](#preferences) | ... |
+
+    Example:
+
+    ```json
+    {
+        "newsRequest": {
+            "clientInfo": {
+                // ...
+            },
+            "timestamp": 1685625600,
+            "limit": 5,
+            "categories": ["general"],
+            "lastId": "news-001"
+        },
+        "preferences": {
+            // ...
+        }
+    }
+    ```
+
+    **Response**：
+
+    | Field | Type | Description | value/example |
+    | --- | --- | --- | --- |
+    | newsResponse | object | News payload | ... |
+    | newsResponse.items | array | News items | [...] |
+    | newsResponse.items[].id | string | News id | "news-002" |
+    | newsResponse.items[].title | string | Title | "Server maintenance" |
+    | newsResponse.items[].summary | string | Short summary | "Planned downtime" |
+    | newsResponse.items[].content | string | Optional, rich text/markdown content | "..." |
+    | newsResponse.items[].posterUrl | string | Optional, poster/cover image URL | "https://.../poster.png" |
+    | newsResponse.items[].link | string | Optional, external link | "https://..." |
+    | newsResponse.items[].publishTime | string | Publish time (ISO 8601) | "2024-06-01T12:00:00Z" |
+    | newsResponse.items[].category | string | Category | "maintenance" |
+    | newsResponse.items[].tags | array | Optional tags | ["windows", "update"] |
+    | newsResponse.items[].priority | number | Optional, higher value means higher priority | 10 |
+    | newsResponse.hasMore | boolean | Whether more items are available for pagination | false |
+    | meta | object | Api [meta](#meta) information | ... |
+
+    Example:
+
+    ```json
+    {
+        "newsResponse": {
+            "items": [
+                {
+                    "id": "news-002",
+                    "title": "Server maintenance",
+                    "summary": "Planned downtime",
+                    "content": "...",
+                    "posterUrl": "https://.../poster.png",
+                    "link": "https://...",
+                    "publishTime": "2024-06-01T12:00:00Z",
+                    "category": "maintenance",
+                    "tags": ["windows", "update"],
+                    "priority": 10
+                }
+            ],
+            "hasMore": false
+        },
+        "meta": {
+            "apiVersion": "1.0.0"
+            // ...
+        }
+    }
+    ```
+
+  - Status codes:
+    - 200: News returned
+    - 204: No news available
+    - 400: Invalid request (e.g., invalid pagination token)
+    - 503: Service unavailable or under maintenance (may include maintenance information)
+  - Notes:
+    - If maintenance is already reported via `/v0/api/maintenance`, this API may also return 503 with the same payload for consistency.
+    - Content fields are assumed to be plaintext or markdown; clients decide how to render them.
+    - If authentication is enabled, standard Authorization header applies.
 
 - `/v0/api/feedbackLog` : post
 
