@@ -3,7 +3,7 @@
 This is the API specification document for [NekoLc](https://github.com/moehoshio/NekoLauncher), defining the API protocols, formats, error handling, and more for NekoLc.  
 Servers can be implemented in any language, but all supported APIs should comply with these specifications.
 
-**API Specification Version**: 0.0.2
+**API Specification Version**: 0.0.3
 
 **Conventions**:  
 
@@ -304,6 +304,26 @@ Example:
     - If the account system is not implemented, return HTTP 501
     - If the account system is implemented but authentication fails, return HTTP 401
 
+    **Rate limiting (recommended)**
+
+    - Apply rate limits to `/v0/api/auth/login` to mitigate brute-force attacks. Example policies (adjust per deployment)
+    - On limit breach, return HTTP 429 with standard error format. Example:
+
+    ```json
+    {
+        "errors": [
+            {
+                "error": "ForClientError",
+                "errorType": "TooManyRequests",
+                "errorMessage": "Too many login attempts. Please try again later."
+            }
+        ],
+        "meta": {
+            // apiVersion ...
+        }
+    }
+    ```
+
     - **About refreshToken validity:**
     - When a new refreshToken is obtained, it is recommended to immediately invalidate the previous refreshToken to enhance security and prevent reuse of old tokens.
     - If multi-device login is required, consider allowing multiple refreshTokens to exist in parallel, but each refreshToken should have its own validity period. This can be a fixed time (e.g., 30 days), or based on the last usage timestamp (e.g., expires 15 days after last use).
@@ -402,6 +422,7 @@ Example:
 - `/v0/api/launcherConfig` : post
 
   - Obtain the configuration of the launcher
+  - No authentication required if only `clientInfo` is needed
 
     post：
 
@@ -461,8 +482,10 @@ Example:
     | security.loginUrl | string | Login URL , can be empty to use default| "/login" |
     | security.logoutUrl | string | Logout URL , can be empty to use default| "/logout" |
     | security.refreshUrl | string | Refresh URL, can be empty to use default | "/refresh" |
+    | security.registerUrl | string | Registration URL, can be empty to use default; omit if registration is not supported | "/register" |
 
     Example:
+
 
     ```json
     {
@@ -481,7 +504,8 @@ Example:
                 "refreshTokenExpirationDays": 30,
                 "loginUrl": "/login",
                 "logoutUrl": "/logout",
-                "refreshUrl": "/refresh"
+                "refreshUrl": "/refresh",
+                "registerUrl": "/register"
             },
             "featuresFlags": {
                 "ui": {
@@ -498,7 +522,9 @@ Example:
     }
     ```
 
-  - The `featuresFlags` field can be extended as needed. These fields can be used to control the enabling or disabling of client features.
+    - If `security.enableAuthentication` is `true`, clients should be able to discover a registration URL without requiring prior authentication. Common approaches:
+    - Allow `/v0/api/launcherConfig` to be called without a token when the server only needs clientInfo.
+    - The `featuresFlags` field can be extended as needed. These fields can be used to control the enabling or disabling of client features.
 
 - `/v0/api/maintenance` : post
 
