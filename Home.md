@@ -3,7 +3,7 @@
 This is the API specification document for [NekoLc](https://github.com/moehoshio/NekoLauncher), defining the API protocols, formats, error handling, and more for NekoLc.  
 Servers can be implemented in any language, but all supported APIs should comply with these specifications.
 
-**API Specification Version**: 0.0.3
+**API Specification Version**: 0.0.4
 
 **Conventions**:  
 
@@ -328,6 +328,37 @@ Example:
     - When a new refreshToken is obtained, it is recommended to immediately invalidate the previous refreshToken to enhance security and prevent reuse of old tokens.
     - If multi-device login is required, consider allowing multiple refreshTokens to exist in parallel, but each refreshToken should have its own validity period. This can be a fixed time (e.g., 30 days), or based on the last usage timestamp (e.g., expires 15 days after last use).
 
+- `/v0/api/auth/register` : get , optional
+
+  - Provide a standalone account registration entry that does not require authentication
+
+  - Server behavior:
+
+  - Return HTTP 200 with the registration URL in the response body, or
+  - Respond with HTTP 302 redirecting to the actual registration page (no body required)
+  - If the account system is not implemented, return HTTP 501
+  - If registration is temporarily closed, servers may return HTTP 403 or 404
+
+    **Response (when returning 200)**：
+
+    | Field | Type | Description | value/example |
+    | --- | --- | --- | --- |
+    | registerResponse.registerUrl | string | Registration page URL | "<https://example.com/register>" |
+    | meta | object | Api [meta](#meta) information | ... |
+
+    Example:
+
+    ```json
+        {
+                "registerResponse": {
+                        "registerUrl": "https://example.com/register"
+                },
+                "meta": {
+                        "apiVersion": "1.0.0"
+                }
+        }
+    ```
+
 - `/v0/api/auth/refresh` : post , optional
 
   - Obtain a new accessToken using refreshToken
@@ -485,7 +516,6 @@ Example:
     | security.registerUrl | string | Registration URL, can be empty to use default; omit if registration is not supported | "/register" |
 
     Example:
-
 
     ```json
     {
